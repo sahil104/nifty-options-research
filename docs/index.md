@@ -8,8 +8,8 @@ options has an edge that survives honest out-of-sample testing — and what that
 the tail.
 
 **This is a record of measurement, not a record of returns.** It contains the results that
-held, the methods used to check them, and the four candidate edges that looked profitable and
-did not survive.
+held, the methods used to check them, and the four candidates that looked convincing and did
+not survive.
 
 ---
 

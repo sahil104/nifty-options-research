@@ -6,7 +6,7 @@ edge costs in the tail.
 
 **This is a record of measurement, not a record of returns.** It contains the results that
 held, the methods used to check them, and — because they are the most informative part —
-the four candidate edges that looked profitable and did not survive.
+the four candidates that looked convincing and did not survive.
 
 ---
 
@@ -52,14 +52,15 @@ than a list of studies.
 
 Every figure below is traced to a named script and sample size. "Status" uses the
 vocabulary of the project's own validation protocol: **holds** (survived its pre-registered
-test), **not significant** (right direction, insufficient evidence), **refuted** (tested and
+test), **holds (in-sample)** (measured on the full sample, not yet confirmed out of sample),
+**not significant** (right direction, insufficient evidence), **refuted** (tested and
 failed), **method** (a finding about how to measure, not about the market).
 
 | # | Finding | Evidence | Status |
 |---|---|---|---|
 | 1 | Exchange cash prints are unreliable at the close; the spot tape stops 10 minutes early from Oct 2026. Rebuilding the close from put–call parity reproduces the true spot to ≤0.2 points. | 10 complete CAS sessions; 11-strike chain consistency check | holds |
 | 2 | The 09:25 ATM straddle is roughly 10% rich: realised absolute move is 90.4% of the premium paid. | 152 NIFTY expiries, 2024-01-04 → 2026-11-23 (SENSEX: 93.2 over 130) | not significant |
-| 3 | Buying that richness does not pay, and selling it is smaller than the noise. Long straddle to the close: −1,697 points, t = −1.37. | same 152 expiries | refuted |
+| 3 | The long side does not pay: a long straddle to the close loses 1,697 points over 152 expiries, but at t = −1.37 that loss is not distinguishable from zero. | same 152 expiries | not significant |
 | 4 | The exit clock is a flat surface between 09:30 and 11:30. Choosing 10:00 over 12:00 is not a decision the data supports. | 8 exit clocks × 397 expiries; Sharpe 1.61–1.68; max \|t\| = 1.04 | not significant |
 | 5 | The stop-fill convention changes the eight-year result by 73.5% — more than any strategy parameter. | ₹23.9L at next-bar-open vs ₹41.5L at the trigger price | **method** |
 | 6 | Five books with an overlap gate: ₹23.86L gross over 1,343 book-campaigns, max drawdown ₹90,128, 81% of 84 months positive, largest single expiry 2.4% of total P&L. | 2020-01-02 → 2026-12-08, 1 lot per book | holds (in-sample) |
@@ -73,7 +74,7 @@ failed), **method** (a finding about how to measure, not about the market).
 
 ---
 
-## Four things that looked profitable and were not
+## Four things that looked convincing and were not
 
 These are summarised in one line each here, and in detail in [`06-proof`](06-proof/).
 They are the reason the project has a validation protocol rather than a parameter file.
