@@ -1,0 +1,4 @@
+monitor,threshold_frozen,dev_fire_pct,dev_t,confirm_fire_pct,confirm_t,pnl_change_vs_baseline
+sd of 29h move (trailing 12 windows),1.2914,27.0,-4.84,20.1,-0.40,-15822
+P(|move| > 1.2%),33.33,16.4,-3.64,13.7,-1.54,-136786
+mean |move|,1.0580,25.0,-5.00,12.2,0.00,-46324
