@@ -107,13 +107,17 @@ narrow because the book is meant to be large.**
 | | 2% wing |
 |---|---|
 | cap per leg | 2% of spot, fixed at any gap size |
-| margin relief | **53%** of the naked requirement |
+| margin relief | **53%** of the naked requirement at six days to expiry; 43% on the expiry morning |
 | wing bill, 4 lots, 7.9 years | −₹13.1 L, about a quarter of gross income |
 
 Wider is worse on both counts: a 5% wing relieves 33% of margin instead of 53%, and caps each
-leg at 5% instead of 2%. So the narrow wing caps the gap *and* frees the most margin, which is
-exactly what a leveraged book needs. Cap ÷ income stays near 1.0 — one bad morning costs about
-one year's income, at 2 lots and at 5 alike.
+leg at 5% instead of 2%. The relief also **decays into expiry** — 53% at six days, 43% on the
+morning that matters — so the wing is least useful as a margin tool exactly when margin is
+tightest. That decay is a property of the scan, not of the width.
+
+So the narrow wing caps the gap *and* frees the most margin, which is what a leveraged book
+needs. Cap ÷ income stays near 1.0 either way: one bad morning costs about one year's income,
+at 2 lots and at 5 alike.
 
 **What it costs.** The wing bill above. Narrower would be worse still: the same 2% wing bought
 at entry rather than 15:15 costs ₹21.8 lakh over the same period.
