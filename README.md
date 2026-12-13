@@ -1,5 +1,15 @@
 # Systematic short-premium on NIFTY and SENSEX
 
+Hi. My name is Sahil Talwar and I am an enthusiast of options trading in Indian equity market. 
+I have over last several months worked on analyzing this market in depth and untangle edge from
+being paid for taking risk. This is a summarization of my findings. A lot of this summarization
+is done using Deepseek v4 Flash, my current LLM agent and this is still a work in progress.
+
+Most importantly, NONE OF THIS SHOULD BE CONSIDERED AS FINANCIAL ADVICE. Derivatives are risky
+instrument which contains considerable leverage and multiple risks which can cause immense financial
+losses. The content of this repo should in no way be considered ideas to be traded on but rather a 
+research into Indian equity index options, namely NSE Nifty50 and BSE SENSEX.
+
 A seven-stage research programme into whether a systematic short-volatility program on
 Indian index options has an edge that survives honest out-of-sample testing — and what that
 edge costs in the tail.
