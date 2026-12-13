@@ -59,7 +59,7 @@ than a list of studies.
 |---|---|---|
 | **1. Measurement** | Can the price series be trusted at all? | A P&L computed on a tape that silently stops ten minutes before the close is not a P&L. |
 | **2. Pricing** | Is the premium actually rich, and by how much? | This sets the size of the prize before any strategy is designed. If it is 2%, nothing downstream matters. |
-| **3. Design** | Does the P&L come from the rule, or from the execution assumption? | If the answer moves when entry time or fill convention moves, the "edge" is a choice, not a fact. |
+| **3. Design** | What exactly is the book, and which of its parameters came from a sweep versus from judgement? | An unjustified parameter is an unrecorded optimisation, and it will not survive a review. |
 | **4. Protection** | What does the tail cost? | A premium that is 10% rich is one gap away from being a large loss. The hedge must be priced, not assumed. |
 | **5. Combination** | Does running several books together beat running one? | A single thin edge is not a business. The question is whether the edges are actually independent. |
 | **6. Proof** | Which of these results is real? | Every parameter was chosen while looking at the same data. This stage is the attempt to break its own conclusions. |

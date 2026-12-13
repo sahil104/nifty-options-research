@@ -1,81 +1,123 @@
-# Stage 3 — Design: does the P&L come from the rule, or from the assumption?
+# Stage 3 — Design: the book, and how each parameter was chosen
 
-Stage 2 left a thin prize: roughly 10% of premium, inside a day-to-day dispersion several
-times larger. It also left one trade that could plausibly collect it — **sell the at-the-money
-straddle and hold it over a fixed window**.
+Stage 2 left a thin prize — roughly 10% of premium — and one trade that could plausibly
+collect it: **sell the at-the-money straddle and hold it over a fixed window**. This section
+turns that sentence into a fully specified trading object, **Book G**, and records for every
+parameter whether the number came out of a sweep or out of judgement.
 
-That sentence is not yet a strategy. This stage turns it into a fully specified object, then
-asks whether the result depends on the *rule* at all, or only on the *assumptions around* it.
-With 400+ expiries and a dozen free choices, the best parameter is always findable; the
-useful question is which parameters matter.
+That distinction is the point of the section. A sweep is reproducible; a judgement call is
+not, so it has to be written down with its reason, or it becomes an unexplained constant that
+a later reader cannot evaluate.
 
 ---
 
-## 3.0 The strategy under test
+## 3.0 The book under test
 
-Every stage from here to Stage 7 refers to the same object, so it is defined once. The same
-vocabulary is collected in [`GLOSSARY.md`](../GLOSSARY.md).
-
-**A leg** is a single short at-the-money straddle: one call and one put at the same strike,
-one lot each, opened at one clock, hedged with a long out-of-the-money "wing", and later
-closed or stopped. A leg is the atom of P&L.
-
-**A campaign** is everything a book does for one expiry. Rather than taking one large
-position at one moment, the position is built in **tranches** — several legs opened at fixed
-clocks, across the last sessions before expiry and the expiry session itself. The result is a
-ladder:
+**In one sentence.** Book G sells the at-the-money NIFTY straddle six times per weekly expiry
+— three tranches on each of the last two sessions — stops any leg that costs it 10% more than
+it sold for, buys a long 2% out-of-the-money wing against every leg still open at 15:15, and
+closes everything at 09:55 on the expiry session.
 
 ```mermaid
 flowchart LR
-    A["DTE 2<br/>tranches through the day"] --> B["DTE 1<br/>more tranches"] --> C["DTE 0<br/>expiry session"] --> D["Exit clock<br/>all open legs closed"]
-    E["Each tranche =<br/>short ATM straddle<br/>+ long OTM wing"] -.-> A
-    E -.-> B
-    E -.-> C
+    A["DTE 2<br/>10:00 · 12:00 · 14:00<br/>three tranches, unhedged"] --> B["DTE 2 15:15<br/>2% wing on every<br/>leg still open"]
+    B --> C["DTE 1 09:55<br/>wings expire"]
+    C --> D["DTE 1<br/>10:00 · 12:00 · 14:00<br/>three more tranches"]
+    D --> E["DTE 1 15:15<br/>2% wing on every<br/>leg still open"]
+    E --> F["DTE 0 09:55<br/>everything closed"]
 ```
 
-**A book** is a named rule-set on one index: which tranches, what stop each carries, when
-everything is closed, and how the wing is sized. Five books on NIFTY and SENSEX are quoted in
-the results; a **gate** (Stage 5) decides which of them may hold margin at the same time.
+The vocabulary — leg, tranche, campaign, wing, DTE — is defined in
+[`GLOSSARY.md`](../GLOSSARY.md).
 
-### What is fixed, and what is swept
+### The parameter register
 
-| Fixed across every quoted result | Value |
-|---|---|
-| Structure | short ATM straddle per leg, with or without one long OTM wing |
-| Strike | at the money, taken from the put–call parity forward |
-| Size | 1 lot per tranche (NIFTY 65 units, SENSEX 20); P&L is linear in lots and is rescaled by multiplication |
-| Exit | all open legs of a campaign close at one clock on the expiry session |
-| Costs | gross of brokerage, with the cost line shown separately |
+| Parameter | Value | Chosen by |
+|---|---|---|
+| Instrument | NIFTY index options, weekly expiry | instrument |
+| Structure | one short ATM call and one short ATM put per tranche, same strike | study object |
+| Strike | nearest listed strike to spot at entry, from the parity forward | convention |
+| Entry sessions | DTE 2 and DTE 1 | judgement — §3.1.2 |
+| Tranche clocks | 10:00, 12:00, 14:00 on both sessions; six tranches | judgement — §3.1.2 |
+| Lots | 4 per tranche in every headline figure; 1–5 tested and exactly linear | scaling, Stage 5 |
+| Stop level | 10% of that leg's own entry premium | **sweep** — §3.3 |
+| Stop trigger | the 1-minute close beyond the level, not the tick | **sweep** — §3.5 |
+| Stop fill | the next bar's open | convention — §3.5 |
+| Wing | long 2% out-of-the-money option, one per open short leg, same right | judgement — §3.1.2 |
+| Wing timing | bought 15:15, held one night, expires at the next 09:55 | judgement — §3.1.2 |
+| Exit | 09:55 on the expiry session, every open leg at once | **judgement** — §3.1.1 |
+| Costs | gross of brokerage, STT and spread; ₹40 per order shown separately | convention |
 
-| Swept in this stage | Range |
-|---|---|
-| Entry day | DTE 0, 1 or 2 |
-| Entry clock | 09:30 → 15:00 in fixed steps |
-| Exit clock | 09:30 → 15:29 |
-| Stop | 1.10× → 2.6× of the premium collected |
+Two conventions are worth stating because they are easy to violate silently. P&L is quoted
+per lot and is exactly linear in lots, so a size change is a multiplication rather than a
+re-run. And option prices are in index points while P&L is in rupees — a factor of 65 on
+NIFTY — so the two must never be added.
 
-The exact clocks and stop multiples deployed on any live book are **not** published here;
-the sweep ranges above are what the analysis rests on.
+## 3.1 Discretionary parameters
 
-The three sweeps below test these choices, and they disagree about which one matters.
+A parameter chosen by judgement is only defensible if two things hold: the data does not
+distinguish it from its neighbours, and the reason lies outside the P&L. Where both hold, the
+choice is a constraint rather than an optimisation, and it should be labelled as one. Where
+they do not, the judgement is an unrecorded optimisation — which is what rule R12 of the
+protocol exists to prevent.
 
-## 3.1 The exit clock is a flat surface
+### 3.1.1 Exit at 09:55 — the margin handover
 
-With the object defined above, the first free parameter is the exit time. A sweep needs a
-single subject, so the object is pinned to one book here rather than to the family in §3.0.
+**The choice.** Every open leg is closed at 09:55 on the expiry session.
 
-It was swept over eight clocks (09:30 → 11:30) on 397 expiries, then extended later to see
-where the surface breaks. (This sweep uses the full one-minute option store — 397 expiries —
-rather than the 152-day pricing sample of Stage 2, because it needs tradable quotes at every
-swept clock, not only at the 09:25 anchor.)
+**The reason.** The margin has to be free by 10:00, when the expiry-day book takes its first
+tranche. Book G is therefore built to be flat before that session starts, on every expiry,
+whether or not the last hour would have paid.
 
-**The subject.** One book rather than the whole family: a NIFTY ladder that opens tranches on
-DTE 2, DTE 1 and DTE 0, buys a long wing against every short leg, carries a fixed stop rule,
-and closes everything at one clock. That clock is the only thing that changes across the
-eight runs.
+**Why that constraint is affordable.** Because the exit clock on this ladder is a flat surface
+(§3.2): eight clocks between 09:30 and 11:30 produced a Sharpe range of 1.61–1.68 with a
+maximum |t| of 1.04, so a clock chosen for an operational reason costs nothing measurable.
+The decision is not "09:55 is best". It is **"09:55 is free, and it is the one I need"** — and
+those are different claims.
+
+The flatness was measured on this ladder at a 4% wing rather than Book G's 2%. A like-for-like
+sweep of the exact Book G configuration is outstanding. The mechanism — theta given up against
+afternoon exposure avoided, both of which scale with the position rather than with the hedge —
+makes a material difference unlikely. Unlikely is not measured.
+
+**What would overturn it.** A clock better than 09:55 by more than two standard errors would
+force the margin handover to be priced against that gain instead of assumed free.
+
+### 3.1.2 Judgement calls still to be recorded
+
+Four parameters are judgement rather than sweep, and the reason for each is not yet written
+down. Until it is, they are unexplained constants:
+
+| Parameter | Chosen | What has to be recorded |
+|---|---|---|
+| Entry sessions | DTE 2 and DTE 1 | Why start two sessions out rather than one, or three? |
+| Tranche clocks | 10:00 / 12:00 / 14:00 | A seven-way ladder sweep preferred 10:00 / 11:00 / 12:00 by +22.7% net, in 8 of 8 years. The sweep winner was **not** adopted, and the reason is not on record. |
+| Wing width | 2% out of the money | 2% relieves 53% of margin and 5% relieves 33%, but the wing's case is the tail rather than the margin. Why 2%? |
+| Wing timing | bought 15:15, one night | At-entry wings are measurably dearer on a one-day option, which is the cost argument. Against it: this leaves DTE 1 intraday unhedged, which is where 60% of campaign peaks fall at 4 lots. |
+
+The clocks row deserves emphasis. A sweep produced a winner, the book runs something else, and
+the alternative was better by more than 20% over eight years — but with a paired t of +1.80
+from a best-of-seven search, the sweep winner is not established either. Two unproven options,
+one of them deployed: that is precisely the state the protocol requires to be written down.
+
+The three sweeps below are the ones that were run, and they disagree about which parameter
+matters.
+
+## 3.2 The exit clock is a flat surface
+
+The exit clock is the one parameter that can be moved without changing anything else: entries,
+stops and hedges stay identical, and only the closing minute changes. It was swept over eight
+clocks (09:30 → 11:30) on 397 expiries, then extended later to see where the surface breaks.
+(This sweep uses the full one-minute option store rather than the 152-day pricing sample of
+Stage 2, because it needs tradable quotes at every swept clock, not only at the 09:25 anchor.)
+
+**The subject.** The hedged NIFTY tranche ladder: three tranches a session on DTE 2 and DTE 1,
+a long wing against every short leg, a fixed stop rule, and every leg closed at one clock.
+That clock is the only thing that changes across the eight runs. Book G is drawn from this
+ladder; the sweep ran at a 4% wing rather than Book G's 2%.
 
 The narrowness bounds the claim, and the bound is the useful part. The result says the exit
-clock does not matter **for this book**. It says nothing about a book with a different stop
+clock does not matter **for this ladder**. It says nothing about a book with a different stop
 rule, a different DTE profile, or no hedge at all — the surface could be steep for those, and
 this test would not have found it.
 
@@ -103,14 +145,14 @@ The correct conclusion is not "10:00 is best". It is **"for a ladder of this sha
 choice between 09:30 and 11:30 does not matter, so pick on operational grounds"** — and that
 is what the deployed configuration does.
 
-## 3.2 The stop, and what a stop rate tells you
+## 3.3 The stop, and what a stop rate tells you
 
 Stops are set as a multiple of the entry premium, widening across the day
 (1.10× → 2.6× depending on the book). The measured stop rates are informative:
 
 | NIFTY book family | Legs stopped | Interpretation |
 |---|---|---|
-| DTE-2 → DTE-0 tranche ladder (the book swept in §3.1) | 78.7% | Matches an independent estimate of 79%. High, and it means the stop is the design, not a safety net. |
+| DTE-2 → DTE-0 tranche ladder (the ladder swept in §3.2) | 78.7% | Matches an independent estimate of 79%. High, and it means the stop is the design, not a safety net. |
 | DTE-0 intraday ladder | 25–27% | The one acceptance check that **did not** match the live expectation of 40–45%. Flagged, not adjusted. |
 
 A stop that fires on four of five legs is not risk control; it is how the position is
@@ -118,7 +160,25 @@ managed. Reporting a "stop" as if it were insurance would misdescribe the strate
 mismatch on the DTE-0 rate is recorded rather than tuned away, because the honest use of a
 backtest is to contradict its own expectations.
 
-## 3.3 The day-kill never fires
+### Book G: why 10%
+
+Book G carries one flat stop — 10% of each leg's own entry premium — across all six tranches.
+That level was swept against 15, 20, 25 and 30% of premium:
+
+| stop | what it does |
+|---|---|
+| **10%** | chosen: the best risk-adjusted level across every ladder tried |
+| 15% / 20% / 25% / 30% | each buys more income and a more than proportional increase in drawdown |
+
+The honest qualifier is that this is a **flat surface, not a peak**. Across the 21 candidate
+configurations the chosen cell ranks twelfth on income — ₹1,95,720 a year against a median of
+₹2,00,501 — and all 21 were profitable. So 10% is a defensible middle rather than a
+discovered optimum. What makes it defensible is the behaviour it produces: 9.4 of every 12
+legs stop, the stopped legs lose ₹8.46 lakh a year, and the **2.6 legs that survive earn
+₹12.03 lakh**. The whole edge sits on the survivors, which is why a stop that fires on four
+legs in five is a design feature and not a defect.
+
+## 3.4 The day-kill never fires
 
 A per-lot intraday loss limit of ₹25,000 is configured on the NIFTY DTE-0 ladder. Over its 360
 measured campaigns the worst mark-to-market at a tranche clock was **−₹22,516**. The limit
@@ -126,7 +186,7 @@ never triggered by construction.
 It is retained as a genuine tail guard, but it is not part of the P&L and no result in this
 repository depends on it. Presenting it as a feature would overstate the risk controls.
 
-## 3.4 The execution assumptions dominate everything
+## 3.5 The execution assumptions dominate everything
 
 This is the most important table in the design stage. It is measured on the **full five-book
 stack** — the same gated series used in Stage 5 — over 2020-01-02 → 2026-12-08, because a
@@ -150,7 +210,29 @@ slightly optimistic backtest; it is a different strategy. Everything here is the
 reported at **next-bar-open**, and the trigger-price figure is quoted alongside it as the
 upper bound.
 
-## 3.5 The parameter that means something else
+### The trigger rule: a close, not a tick
+
+Book G evaluates its stop on the 1-minute close, not on the first tick through the level.
+That choice was tested rather than assumed, and it very nearly pays for itself:
+
+| Book G, 4 lots, 7.7 years | |
+|---|---|
+| stops avoided — legs that pierced the level intra-bar but closed back inside | **+₹28.85 L** |
+| fills worse than the trigger, on the stops that did fire intraday | **−₹25.74 L** |
+| **net value of deciding on a close** | **+₹3.11 L = ₹40,255/yr, about 0.9% of gross** |
+
+163 of 1,026 surviving legs pierced their trigger intra-bar and closed inside it. Those legs
+spiked, reverted and decayed to a median of 0.20× the trigger; a tick rule would have turned
+them into ordinary 10% losses. The close rule pays for that generosity in worse fills:
+median slippage on an intraday stop is +1.9%, the 90th percentile +6.8%, and no fill in 7.7
+years went more than 50% past its trigger.
+
+A tick trigger was measured directly and cost **₹57,312 a year at 2 lots, or 29% of income**.
+The close requirement is a noise filter, not a delay — which is why it stays. Gap overshoot
+is excluded from the debit above, because the first tick after an opening gap is already past
+the level and no rule can win that back.
+
+## 3.6 The parameter that means something else
 
 Two unit bugs were caught, both of which would have silently changed an answer rather than
 raising an error:
@@ -174,6 +256,10 @@ effort went into *measuring execution* — quote validity, latency, next-bar fil
 order — rather than into further grid searches over clocks. It also sets a reporting rule
 used everywhere in this repository: every headline number is quoted at the conservative
 fill, with the optimistic one named as a bound.
+
+And it leaves a written record of which parameters are evidence and which are judgement.
+Four of the latter still owe a reason (§3.1.2). That list is the most useful thing this
+section produces, because those four numbers are the ones nobody can check.
 
 **Sources.** `backtest_tranche_straddle.py`, `hedge_pnl.py`, `audit_dte1_sweeps.py`,
 `backtest_entry_methods.py`, `entry_deltas.py`, `trap5_quantity_aware_fills.md`.

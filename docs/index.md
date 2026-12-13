@@ -40,7 +40,7 @@ Each stage exists because the stage before it produced an answer that could not 
 |---|---|
 | **1. Measurement** | Can the price series be trusted? A P&L on a tape that stops ten minutes early is not a P&L. |
 | **2. Pricing** | Is the premium rich, and by how much? This sets the size of the prize. |
-| **3. Design** | Does the P&L come from the rule, or from the execution assumption? |
+| **3. Design** | What exactly is the book, and which parameters were swept versus chosen? |
 | **4. Protection** | What does the tail cost, in premium and in years of edge? |
 | **5. Combination** | Does running several books beat running one — and is the improvement real? |
 | **6. Proof** | Which of these results survives a pre-registered test? |
