@@ -10,7 +10,7 @@ instrument which contains considerable leverage and multiple risks which can cau
 losses. The content of this repo should in no way be considered ideas to be traded on but rather a 
 research into Indian equity index options, namely NSE Nifty50 and BSE SENSEX.
 
-A seven-stage research programme into whether a systematic short-volatility program on
+What follows is a seven-stage research programme into whether a systematic short-volatility program on
 Indian index options has an edge that survives honest out-of-sample testing — and what that
 edge costs in the tail.
 
