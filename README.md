@@ -110,10 +110,14 @@ They are the reason the project has a validation protocol rather than a paramete
 06-proof/           The validation protocol, and the four results it killed
 07-operation/       Broker quota, reconciliation, kill switches, silent-failure post-mortems
 
+GLOSSARY.md         Leg, tranche, campaign, book, wing, DTE, gate — defined once
 src/                Four self-contained analytical modules, runnable in seconds
 data/               Small derived datasets (aggregates only — no raw exchange data)
 docs/               Charts, and the GitHub Pages landing page
 ```
+
+If the vocabulary is unfamiliar, [`GLOSSARY.md`](GLOSSARY.md) is one page and is enough to
+read every stage document.
 
 ---
 

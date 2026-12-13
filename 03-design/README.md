@@ -1,19 +1,71 @@
 # Stage 3 — Design: does the P&L come from the rule, or from the assumption?
 
 Stage 2 left a thin prize: roughly 10% of premium, inside a day-to-day dispersion several
-times larger. The design question is therefore not "which parameter is best" — with 400+
-expiries and a dozen free choices, the best parameter is always findable. The question is
-whether the result depends on the *rule* at all, or only on the *assumptions around* it.
+times larger. It also left one trade that could plausibly collect it — **sell the at-the-money
+straddle and hold it over a fixed window**.
 
-Three sweeps answer this, and they disagree about which one matters.
+That sentence is not yet a strategy. This stage turns it into a fully specified object, then
+asks whether the result depends on the *rule* at all, or only on the *assumptions around* it.
+With 400+ expiries and a dozen free choices, the best parameter is always findable; the
+useful question is which parameters matter.
 
 ---
 
+## 3.0 The strategy under test
+
+Every stage from here to Stage 7 refers to the same object, so it is defined once. The same
+vocabulary is collected in [`GLOSSARY.md`](../GLOSSARY.md).
+
+**A leg** is a single short at-the-money straddle: one call and one put at the same strike,
+one lot each, opened at one clock, hedged with a long out-of-the-money "wing", and later
+closed or stopped. A leg is the atom of P&L.
+
+**A campaign** is everything a book does for one expiry. Rather than taking one large
+position at one moment, the position is built in **tranches** — several legs opened at fixed
+clocks, across the last sessions before expiry and the expiry session itself. The result is a
+ladder:
+
+```mermaid
+flowchart LR
+    A["DTE 2<br/>tranches through the day"] --> B["DTE 1<br/>more tranches"] --> C["DTE 0<br/>expiry session"] --> D["Exit clock<br/>all open legs closed"]
+    E["Each tranche =<br/>short ATM straddle<br/>+ long OTM wing"] -.-> A
+    E -.-> B
+    E -.-> C
+```
+
+**A book** is a named rule-set on one index: which tranches, what stop each carries, when
+everything is closed, and how the wing is sized. Five books on NIFTY and SENSEX are quoted in
+the results; a **gate** (Stage 5) decides which of them may hold margin at the same time.
+
+### What is fixed, and what is swept
+
+| Fixed across every quoted result | Value |
+|---|---|
+| Structure | short ATM straddle per leg, with or without one long OTM wing |
+| Strike | at the money, taken from the put–call parity forward |
+| Size | 1 lot per tranche (NIFTY 65 units, SENSEX 20); P&L is linear in lots and is rescaled by multiplication |
+| Exit | all open legs of a campaign close at one clock on the expiry session |
+| Costs | gross of brokerage, with the cost line shown separately |
+
+| Swept in this stage | Range |
+|---|---|
+| Entry day | DTE 0, 1 or 2 |
+| Entry clock | 09:30 → 15:00 in fixed steps |
+| Exit clock | 09:30 → 15:29 |
+| Stop | 1.10× → 2.6× of the premium collected |
+
+The exact clocks and stop multiples deployed on any live book are **not** published here;
+the sweep ranges above are what the analysis rests on.
+
+The three sweeps below test these choices, and they disagree about which one matters.
+
 ## 3.1 The exit clock is a flat surface
 
-The natural design is a short at-the-money straddle held across a fixed window. The obvious
-free parameter is the exit time. It was swept over eight clocks (09:30 → 11:30) on 397
-expiries, then extended later to see where the surface breaks.
+With the object defined above, the first free parameter is the exit time. It was swept over
+eight clocks (09:30 → 11:30) on 397 expiries, then extended later to see where the surface
+breaks. (This sweep uses the full one-minute option store — 397 expiries — rather than the
+152-day pricing sample of Stage 2, because it needs tradable quotes at every swept clock, not
+only at the 09:25 anchor.)
 
 | Exit clock | P&L vs a 12:00 exit | Max drawdown | Sharpe |
 |---|---|---|---|

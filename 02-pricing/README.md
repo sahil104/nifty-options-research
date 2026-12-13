@@ -105,3 +105,26 @@ any particular day's premium was right.
 
 **Sources.** `straddle_accuracy_index.py`, `straddle_touch_strategy.py`,
 `straddle_accuracy_detail_NIFTY.csv` (bundled in [`data/`](../data/)).
+
+---
+
+## 2.6 What this hands to Stage 3
+
+A rich premium implies exactly one trade: **sell the straddle rather than buy it, and hold it
+over a fixed window** so that some of the richness is collected as the window decays. That is
+the only structure this stage supports, and it is the object the rest of the repository
+studies.
+
+But "sell and hold over a window" is not yet a strategy. Four things have to be decided, and
+every one of them is a free choice that the data can be made to endorse after the fact:
+
+| Decision | The range that has to be chosen from |
+|---|---|
+| When to sell | a clock on the day, and how many days before expiry (DTE) |
+| How to build the position | one large entry, or several tranches across the day |
+| When to give up | a stop, as a multiple of the premium collected |
+| When to close | a clock on the expiry session |
+
+[Stage 3](../03-design/) defines that object precisely, then asks a narrower and more useful
+question than "which combination is best": **does the answer move when these choices move, or
+is the result determined by the assumptions around them?**
