@@ -201,7 +201,7 @@ It was in the reasoning — a conditioning set that was *observed* rather than *
 
 ## 6.5 Case 4 — the risk control that made the risk worse
 
-Summarised in [`04-protection`](../04-protection/README.md) §4.4. A premium stop fired once in
+Summarised in [`04-protection`](../04-protection/README.md) §4.3. A premium stop fired once in
 three years and improved the tail, the worst campaign *and* the total in the wrong direction,
 because a gap jumps past the trigger. The only rule that worked cost six times what it saved.
 

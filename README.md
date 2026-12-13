@@ -105,7 +105,7 @@ They are the reason the project has a validation protocol rather than a paramete
 01-measurement/     Can the data be trusted? Expiry calendar eras, tape gaps, quote quality
 02-pricing/         Is the premium rich? Implied vs realised, the Straddle Accuracy Index
 03-design/          Which window, which exit, which stop — and what actually drives the P&L
-04-protection/      Hedge width, cost curves, margin, and the size of the tail
+04-protection/      Hedge width, cost curves, and the size of the tail
 05-portfolio/       Overlap gating, cross-book correlation, Monte Carlo, Kelly
 06-proof/           The validation protocol, and the four results it killed
 07-operation/       Broker quota, reconciliation, kill switches, silent-failure post-mortems

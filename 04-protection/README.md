@@ -1,9 +1,9 @@
 # Stage 4 — Protection: what does the tail actually cost?
 
 A short straddle is short gamma. The premium collected is small and certain; the loss is
-large and occasional. Stage 2 sized the first part. This stage prices the second, in three
-currencies: premium paid for hedges, margin consumed, and the size of a single-gap event
-relative to a year of edge.
+large and occasional. Stage 2 sized the first part. This stage prices the second, in two
+currencies: premium paid for hedges, and the size of a single-gap event relative to a year of
+edge.
 
 The rule applied throughout: **a hedge is a cost, and it has to be justified by what it
 saves, not by the fact that it feels responsible.**
@@ -38,29 +38,7 @@ The wing was also tested for width and shape rather than chosen:
 - **Anchoring** (`hedge_anchor_spot_vs_strike.py`) — hedging from spot and hedging from the
   short strike give different wings. The choice is stated, not left implicit.
 
-## 4.2 Margin: measured, not proxied
-
-Margin is where a portfolio is most often described in a number that nobody has checked.
-
-| Check | Result |
-|---|---|
-| Per-book SPAN requirement, summed | equals the whole-book requirement |
-| Basket-priced requirement vs broker's blocked figure | **+2.1%** (acceptable agreement) |
-| A widely used per-book proxy | **2.8× too high** |
-| Utilisation at the time of measurement | **27%** of cash equity |
-
-Two facts matter more than the numbers. First, **there is no netting benefit across books** —
-the sum of the parts equals the whole, so a margin plan that assumes offsets between books
-is wrong. Second, the proxy that had been used in planning overstated one book by a factor of
-2.8 while another book's requirement was omitted entirely. The two errors very nearly
-cancelled, which is exactly the failure mode this project keeps finding: two mistakes that
-make the answer look right.
-
-Since then, margin is recomputed by hand and compared against the broker's own figure before
-any book is added. There is no global margin counter, and paper books consume zero — adding
-their hypothetical requirement to the blocked figure is a different kind of wrong.
-
-## 4.3 The tail, in units of a year's work
+## 4.2 The tail, in units of a year's work
 
 The useful way to express a gap risk is not rupees, and not a drawdown percentage of a
 capital figure. It is **how many years of edge a single event costs.**
@@ -82,7 +60,7 @@ observations that all occurred in one three-month window. `P(no ≥3% gap in two
 cannot distinguish "λ is too high" from "we have been lucky". Every downstream sizing figure
 therefore reports sensitivity to λ rather than a point estimate.
 
-## 4.4 Why a stop is not protection
+## 4.3 Why a stop is not protection
 
 For the single-name short book the obvious risk control is a premium stop. It was swept, and
 it fails for a structural reason:
@@ -112,11 +90,10 @@ next morning). That conclusion moves the programme into sizing, which is Stage 5
 
 ## What this stage establishes
 
-The hedge and the margin are costs that must be paid to hold the position, and the tail is
-large relative to the edge — roughly three years of base profit for a single 8.7% gap. The
-remaining question is whether combining weakly correlated books can improve the ratio enough
-to matter, and how much of that improvement is an artefact of the resampling method.
+The hedge is a cost that must be paid to hold the position, and the tail is large relative to
+the edge — roughly three years of base profit for a single 8.7% gap. The remaining question is
+whether combining weakly correlated books can improve the ratio enough to matter, and how
+much of that improvement is an artefact of the resampling method.
 
 **Sources.** `wing_cost.py`, `wing_cost_skew.py`, `wing_curve.py`, `hedge_truncation.py`,
-`cheap_wings_only.py`, `margin_structure_test.py`, `analyse_tbs_margin_samples.py`,
-`backtest_iv_short_stops.py`, `go_live_audit.py`.
+`cheap_wings_only.py`, `backtest_iv_short_stops.py`, `go_live_audit.py`.
