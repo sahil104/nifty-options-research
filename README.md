@@ -14,9 +14,18 @@ What follows is a seven-stage research programme into whether a systematic short
 Indian index options has an edge that survives honest out-of-sample testing — and what that
 edge costs in the tail.
 
-**This is a record of measurement, not a record of returns.** It contains the results that
-held, the methods used to check them, and — because they are the most informative part —
-the four candidates that looked convincing and did not survive.
+**This is a record of measurement, not a record of returns.** It shows how a strategy is built from first 
+principles thinking. It starts by testing the basis of any short volatility trade - implied volatility being
+higher than realized volatility. 
+
+It then moves to design side, where several parameters of a strategy are defined and finalized. Some of these are selected through parameter sweep and some are selected on discretion.
+
+Once the parameters are selected, the next section covers risk definition. A naked short straddle has 
+theoretically unlimited risk. To make the risk parameters defined, we evaluate hedges by first pricing
+them and then evaluating the best width based on two parameters - margin and value at risk.
+
+The final section covers backtests. These cover standard backtest metrics for returns and drawdown, 
+bootstrapping of both returns and risk parameters as well as some mental arithmetic on tail risks.
 
 ---
 
