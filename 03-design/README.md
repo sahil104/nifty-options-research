@@ -36,15 +36,15 @@ The vocabulary — leg, tranche, campaign, wing, DTE — is defined in
 |---|---|---|
 | Instrument | NIFTY index options, weekly expiry | instrument |
 | Structure | one short ATM call and one short ATM put per tranche, same strike | study object |
-| Strike | nearest listed strike to spot at entry, from the parity forward | convention |
-| Entry sessions | DTE 2 and DTE 1 | judgement — §3.1.2 |
-| Tranche clocks | 10:00, 12:00, 14:00 on both sessions; six tranches | judgement — §3.1.2 |
+| Strike | nearest listed strike to the **cash spot** at entry | **sweep** — §3.3 |
+| Entry sessions | DTE 2 and DTE 1 | sweep (early, exploratory) — §3.1.2 |
+| Tranche clocks | 10:00 / 12:00 / 14:00 on both sessions; six tranches | judgement — still under test, §3.1.4 |
 | Lots | 4 per tranche in every headline figure; 1–5 tested and exactly linear | scaling, Stage 5 |
-| Stop level | 10% of that leg's own entry premium | **sweep** — §3.3 |
-| Stop trigger | the 1-minute close beyond the level, not the tick | **sweep** — §3.5 |
-| Stop fill | the next bar's open | convention — §3.5 |
-| Wing | long 2% out-of-the-money option, one per open short leg, same right | judgement — §3.1.2 |
-| Wing timing | bought 15:15, held one night, expires at the next 09:55 | judgement — §3.1.2 |
+| Stop level | 10% of that leg's own entry premium | **sweep** — §3.4 |
+| Stop trigger | the 1-minute close beyond the level, not the tick | **sweep** — §3.6 |
+| Stop fill | the next bar's open | convention — §3.6 |
+| Wing | long 2% out-of-the-money option, one per open short leg, same right | judgement — §3.1.3 |
+| Wing timing | bought 15:15, held one night, expires at the next 09:55 | judgement — §3.1.4 |
 | Exit | 09:55 on the expiry session, every open leg at once | **judgement** — §3.1.1 |
 | Costs | gross of brokerage, STT and spread; ₹40 per order shown separately | convention |
 
@@ -83,22 +83,65 @@ makes a material difference unlikely. Unlikely is not measured.
 **What would overturn it.** A clock better than 09:55 by more than two standard errors would
 force the margin handover to be priced against that gain instead of assumed free.
 
-### 3.1.2 Judgement calls still to be recorded
+### 3.1.2 Entry sessions — an early test
 
-Four parameters are judgement rather than sweep, and the reason for each is not yet written
-down. Until it is, they are unexplained constants:
+The entry sessions are in the register as a sweep rather than a judgement. They were tested at
+the start of the work, before the protocol existed, and the result was that the impact is
+largest from **DTE 2 onwards** — which is why the earliest tranche opens two sessions before
+expiry rather than one. Because the test predates the pre-registration it is exploratory by
+construction, and the register labels it that way rather than promoting it to confirmation.
 
-| Parameter | Chosen | What has to be recorded |
+### 3.1.3 Wing width — a value-at-risk decision
+
+**The choice.** The wing is struck 2% away from the short. Wider wings are cheaper in premium
+and worse on everything else.
+
+**The reason.** The width sets the maximum loss per leg, and therefore how many lots a fixed
+risk budget can support. A 2% wing caps a leg at 2% of spot; a 5% wing caps it at 5%. At a
+fixed structural loss budget the position size scales inversely with the width — so 2%
+supports two and a half times the size that 5% does, for the same gap risk. **The wing is
+narrow because the book is meant to be large.**
+
+**What it buys, measured.** Two things move in the same direction:
+
+| | 2% wing |
+|---|---|
+| cap per leg | 2% of spot, fixed at any gap size |
+| margin relief | **53%** of the naked requirement |
+| wing bill, 4 lots, 7.9 years | −₹13.1 L, about a quarter of gross income |
+
+Wider is worse on both counts: a 5% wing relieves 33% of margin instead of 53%, and caps each
+leg at 5% instead of 2%. So the narrow wing caps the gap *and* frees the most margin, which is
+exactly what a leveraged book needs. Cap ÷ income stays near 1.0 — one bad morning costs about
+one year's income, at 2 lots and at 5 alike.
+
+**What it costs.** The wing bill above. Narrower would be worse still: the same 2% wing bought
+at entry rather than 15:15 costs ₹21.8 lakh over the same period.
+
+**What would overturn it.** If the extra lots a 2% wing permits do not earn more than the extra
+premium it costs, the leverage is not paying for itself. That is a comparison the backtest can
+settle, not an opinion.
+
+**One qualifier worth keeping.** The cap is not what binds first. Peak margin — driven by how
+many legs are open at once on DTE 2 and DTE 1 — binds well before the structural cap does, and
+at DTE 0 the broker charges about three times the payoff-defined risk. The 2% wing helps on
+both counts, which is why it survives that objection. But the honest statement is that margin
+is what governs the size, and the wing's job is to make the margin relief and the loss cap
+move together.
+
+### 3.1.4 Still owed: two parameters
+
+Two parameters remain judgement, and the reason for each is still to be recorded:
+
+| Parameter | Chosen | Status |
 |---|---|---|
-| Entry sessions | DTE 2 and DTE 1 | Why start two sessions out rather than one, or three? |
-| Tranche clocks | 10:00 / 12:00 / 14:00 | A seven-way ladder sweep preferred 10:00 / 11:00 / 12:00 by +22.7% net, in 8 of 8 years. The sweep winner was **not** adopted, and the reason is not on record. |
-| Wing width | 2% out of the money | 2% relieves 53% of margin and 5% relieves 33%, but the wing's case is the tail rather than the margin. Why 2%? |
-| Wing timing | bought 15:15, one night | At-entry wings are measurably dearer on a one-day option, which is the cost argument. Against it: this leaves DTE 1 intraday unhedged, which is where 60% of campaign peaks fall at 4 lots. |
+| Tranche clocks | 10:00 / 12:00 / 14:00 | **Still under test.** A seven-way ladder sweep preferred 10:00 / 11:00 / 12:00 by +22.7% net, in 8 of 8 years — but with a paired t of +1.80 from a best-of-seven search, that winner is not established. The current clocks stay until the test concludes. |
+| Wing timing | bought 15:15, one night | At-entry wings are measurably dearer on a one-day option, which is the cost argument. Against it: this leaves DTE 1 intraday unhedged, which is where 60% of campaign peaks fall at 4 lots. What decided 15:15 is not yet written down. |
 
-The clocks row deserves emphasis. A sweep produced a winner, the book runs something else, and
-the alternative was better by more than 20% over eight years — but with a paired t of +1.80
-from a best-of-seven search, the sweep winner is not established either. Two unproven options,
-one of them deployed: that is precisely the state the protocol requires to be written down.
+The clocks row is the honest middle state, and it is worth recording precisely because the
+alternative is the common failure: adopting the best result of a seven-way search because it
+is the best result. A sweep produced a winner, the winner is not established, and the book
+keeps what it has while the test runs.
 
 The three sweeps below are the ones that were run, and they disagree about which parameter
 matters.
@@ -145,7 +188,37 @@ The correct conclusion is not "10:00 is best". It is **"for a ladder of this sha
 choice between 09:30 and 11:30 does not matter, so pick on operational grounds"** — and that
 is what the deployed configuration does.
 
-## 3.3 The stop, and what a stop rate tells you
+## 3.3 The strike: the spot, not the parity forward
+
+**The choice.** The short strike is the listed strike nearest to the **cash spot** at the entry
+clock. Not the strike nearest to the put–call parity forward, which is the more precise
+estimate of where the index actually is.
+
+**Why both were tested.** The parity forward is the better estimate of the level, because it
+strips out the basis between the futures and the cash. Stage 2 uses it for exactly that
+reason. But it is a *derived* number: it needs two option quotes to be live at the moment of
+entry, and it moves when either of them is stale. So the two rules can select strikes a
+strike apart — the "one away" case — and the P&L that follows was measured.
+
+**What the comparison found.** The difference is **not significant: t = −1.20**. An earlier
+reading of the same comparison claimed an effect of roughly ten standard errors; that was
+withdrawn, because the observations were not independent and the pseudo-replication inflated
+the statistic. The retraction is part of the record, not a footnote to it.
+
+**Why the spot wins anyway.** Because the decision is not only about P&L — it is about being
+able to check the engine. The backtest rounds the spot. If the live engine rounded a parity
+forward, every live-versus-backtest difference would be confounded with a strike difference,
+and the reconciliation would stop being a test. Rounding the spot makes both run the same
+instruction.
+
+**The difference that does matter is *when* the price is read.** The backtest reads the close
+of the one-minute bar before the clock; the live engine reads a quote about 1.3 seconds after
+it. On NIFTY's 50-point grid that is immaterial. On SENSEX's 100-point grid, two and a half
+seconds of drift can cross the 50-point boundary and flip the strike — the likely cause of
+four strike-mismatch legs in a paper-versus-backtest comparison on 2026-11-25. The lesson is
+that the strike *rule* was never the exposure; the *timing of the read* was.
+
+## 3.4 The stop, and what a stop rate tells you
 
 Stops are set as a multiple of the entry premium, widening across the day
 (1.10× → 2.6× depending on the book). The measured stop rates are informative:
@@ -178,7 +251,7 @@ legs stop, the stopped legs lose ₹8.46 lakh a year, and the **2.6 legs that su
 ₹12.03 lakh**. The whole edge sits on the survivors, which is why a stop that fires on four
 legs in five is a design feature and not a defect.
 
-## 3.4 The day-kill never fires
+## 3.5 The day-kill never fires
 
 A per-lot intraday loss limit of ₹25,000 is configured on the NIFTY DTE-0 ladder. Over its 360
 measured campaigns the worst mark-to-market at a tranche clock was **−₹22,516**. The limit
@@ -186,7 +259,7 @@ never triggered by construction.
 It is retained as a genuine tail guard, but it is not part of the P&L and no result in this
 repository depends on it. Presenting it as a feature would overstate the risk controls.
 
-## 3.5 The execution assumptions dominate everything
+## 3.6 The execution assumptions dominate everything
 
 This is the most important table in the design stage. It is measured on the **full five-book
 stack** — the same gated series used in Stage 5 — over 2020-01-02 → 2026-12-08, because a
@@ -232,7 +305,7 @@ The close requirement is a noise filter, not a delay — which is why it stays. 
 is excluded from the debit above, because the first tick after an opening gap is already past
 the level and no rule can win that back.
 
-## 3.6 The parameter that means something else
+## 3.7 The parameter that means something else
 
 Two unit bugs were caught, both of which would have silently changed an answer rather than
 raising an error:
@@ -258,8 +331,8 @@ used everywhere in this repository: every headline number is quoted at the conse
 fill, with the optimistic one named as a bound.
 
 And it leaves a written record of which parameters are evidence and which are judgement.
-Four of the latter still owe a reason (§3.1.2). That list is the most useful thing this
-section produces, because those four numbers are the ones nobody can check.
+Two of the latter still owe a reason (§3.1.4). That list is the most useful thing this
+section produces, because those two numbers are the ones nobody can check.
 
 **Sources.** `backtest_tranche_straddle.py`, `hedge_pnl.py`, `audit_dte1_sweeps.py`,
 `backtest_entry_methods.py`, `entry_deltas.py`, `trap5_quantity_aware_fills.md`.
