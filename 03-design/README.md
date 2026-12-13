@@ -61,11 +61,23 @@ The three sweeps below test these choices, and they disagree about which one mat
 
 ## 3.1 The exit clock is a flat surface
 
-With the object defined above, the first free parameter is the exit time. It was swept over
-eight clocks (09:30 → 11:30) on 397 expiries, then extended later to see where the surface
-breaks. (This sweep uses the full one-minute option store — 397 expiries — rather than the
-152-day pricing sample of Stage 2, because it needs tradable quotes at every swept clock, not
-only at the 09:25 anchor.)
+With the object defined above, the first free parameter is the exit time. A sweep needs a
+single subject, so the object is pinned to one book here rather than to the family in §3.0.
+
+It was swept over eight clocks (09:30 → 11:30) on 397 expiries, then extended later to see
+where the surface breaks. (This sweep uses the full one-minute option store — 397 expiries —
+rather than the 152-day pricing sample of Stage 2, because it needs tradable quotes at every
+swept clock, not only at the 09:25 anchor.)
+
+**The subject.** One book rather than the whole family: a NIFTY ladder that opens tranches on
+DTE 2, DTE 1 and DTE 0, buys a long wing against every short leg, carries a fixed stop rule,
+and closes everything at one clock. That clock is the only thing that changes across the
+eight runs.
+
+The narrowness bounds the claim, and the bound is the useful part. The result says the exit
+clock does not matter **for this book**. It says nothing about a book with a different stop
+rule, a different DTE profile, or no hedge at all — the surface could be steep for those, and
+this test would not have found it.
 
 | Exit clock | P&L vs a 12:00 exit | Max drawdown | Sharpe |
 |---|---|---|---|
@@ -82,23 +94,23 @@ the afternoon's exposure (less drawdown), so the ratio barely moves. Pushing lat
 genuinely worse, and that is the only directional finding — but it is a finding about
 holding overnight risk into the close, not about an optimal clock.
 
-**Why the surface is flat, mechanically.** Of 1,288 legs, only 128 are actually decided on
-the expiry day: 43% of legs are already stopped out on their entry day. An earlier exit can
-therefore remove at most about fifty stops. The parameter that looks most important turns
-out to govern a small minority of outcomes.
+**Why the surface is flat, mechanically.** Of this book's 1,288 legs, only 128 are actually
+decided on the expiry day: 43% of legs are already stopped out on their entry day. An earlier
+exit can therefore remove at most about fifty stops. The parameter that looks most important
+turns out to govern a small minority of outcomes.
 
-The correct conclusion is not "10:00 is best". It is **"between 09:30 and 11:30 the choice
-does not matter, so pick on operational grounds"** — and that is what the deployed
-configuration does.
+The correct conclusion is not "10:00 is best". It is **"for a ladder of this shape, the
+choice between 09:30 and 11:30 does not matter, so pick on operational grounds"** — and that
+is what the deployed configuration does.
 
 ## 3.2 The stop, and what a stop rate tells you
 
 Stops are set as a multiple of the entry premium, widening across the day
 (1.10× → 2.6× depending on the book). The measured stop rates are informative:
 
-| Book family | Legs stopped | Interpretation |
+| NIFTY book family | Legs stopped | Interpretation |
 |---|---|---|
-| DTE-2 → DTE-0 tranche ladder | 78.7% | Matches an independent estimate of 79%. High, and it means the stop is the design, not a safety net. |
+| DTE-2 → DTE-0 tranche ladder (the book swept in §3.1) | 78.7% | Matches an independent estimate of 79%. High, and it means the stop is the design, not a safety net. |
 | DTE-0 intraday ladder | 25–27% | The one acceptance check that **did not** match the live expectation of 40–45%. Flagged, not adjusted. |
 
 A stop that fires on four of five legs is not risk control; it is how the position is
@@ -108,14 +120,17 @@ backtest is to contradict its own expectations.
 
 ## 3.3 The day-kill never fires
 
-A per-lot intraday loss limit was configured at ₹25,000. Over 360 campaigns the worst
-mark-to-market at a tranche clock was **−₹22,516**. The limit never triggered by construction.
+A per-lot intraday loss limit of ₹25,000 is configured on the NIFTY DTE-0 ladder. Over its 360
+measured campaigns the worst mark-to-market at a tranche clock was **−₹22,516**. The limit
+never triggered by construction.
 It is retained as a genuine tail guard, but it is not part of the P&L and no result in this
 repository depends on it. Presenting it as a feature would overstate the risk controls.
 
 ## 3.4 The execution assumptions dominate everything
 
-This is the most important table in the design stage.
+This is the most important table in the design stage. It is measured on the **full five-book
+stack** — the same gated series used in Stage 5 — over 2020-01-02 → 2026-12-08, because a
+fill convention applies to every leg of every book and cannot be tested on one of them.
 
 | Assumption | Eight-year total | Change |
 |---|---|---|
