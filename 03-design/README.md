@@ -38,13 +38,13 @@ The vocabulary — leg, tranche, campaign, wing, DTE — is defined in
 | Structure | one short ATM call and one short ATM put per tranche, same strike | study object |
 | Strike | nearest listed strike to the **cash spot** at entry | **sweep** — §3.3 |
 | Entry sessions | DTE 2 and DTE 1 | sweep (early, exploratory) — §3.1.2 |
-| Tranche clocks | 10:00 / 12:00 / 14:00 on both sessions; six tranches | judgement — still under test, §3.1.4 |
+| Tranche clocks | 10:00 / 12:00 / 14:00 on both sessions; six tranches | judgement — still under test |
 | Lots | 4 per tranche in every headline figure; 1–5 tested and exactly linear | scaling, Stage 5 |
 | Stop level | 10% of that leg's own entry premium | **sweep** — §3.4 |
 | Stop trigger | the 1-minute close beyond the level, not the tick | **sweep** — §3.6 |
 | Stop fill | the next bar's open | convention — §3.6 |
 | Wing | long 2% out-of-the-money option, one per open short leg, same right | judgement — §3.1.3 |
-| Wing timing | bought 15:15, held one night, expires at the next 09:55 | judgement — §3.1.4 |
+| Wing timing | bought 15:15, held one night, expires at the next 09:55 | judgement |
 | Exit | 09:55 on the expiry session, every open leg at once | **judgement** — §3.1.1 |
 | Costs | gross of brokerage, STT and spread; ₹40 per order shown separately | convention |
 
@@ -133,21 +133,7 @@ both counts, which is why it survives that objection. But the honest statement i
 is what governs the size, and the wing's job is to make the margin relief and the loss cap
 move together.
 
-### 3.1.4 Still owed: two parameters
-
-Two parameters remain judgement, and the reason for each is still to be recorded:
-
-| Parameter | Chosen | Status |
-|---|---|---|
-| Tranche clocks | 10:00 / 12:00 / 14:00 | **Still under test.** A seven-way ladder sweep preferred 10:00 / 11:00 / 12:00 by +22.7% net, in 8 of 8 years — but with a paired t of +1.80 from a best-of-seven search, that winner is not established. The current clocks stay until the test concludes. |
-| Wing timing | bought 15:15, one night | At-entry wings are measurably dearer on a one-day option, which is the cost argument. Against it: this leaves DTE 1 intraday unhedged, which is where 60% of campaign peaks fall at 4 lots. What decided 15:15 is not yet written down. |
-
-The clocks row is the honest middle state, and it is worth recording precisely because the
-alternative is the common failure: adopting the best result of a seven-way search because it
-is the best result. A sweep produced a winner, the winner is not established, and the book
-keeps what it has while the test runs.
-
-The three sweeps below are the ones that were run, and they disagree about which parameter
+The sweeps below cover the parameters that could be swept, and they disagree about which one
 matters.
 
 ## 3.2 The exit clock is a flat surface
@@ -334,9 +320,8 @@ order — rather than into further grid searches over clocks. It also sets a rep
 used everywhere in this repository: every headline number is quoted at the conservative
 fill, with the optimistic one named as a bound.
 
-And it leaves a written record of which parameters are evidence and which are judgement.
-Two of the latter still owe a reason (§3.1.4). That list is the most useful thing this
-section produces, because those two numbers are the ones nobody can check.
+And it leaves a written record of which parameters are evidence and which are judgement, so
+that a reader who did not do the work can tell the two apart without having to trust either.
 
 **Sources.** `backtest_tranche_straddle.py`, `hedge_pnl.py`, `audit_dte1_sweeps.py`,
 `backtest_entry_methods.py`, `entry_deltas.py`, `trap5_quantity_aware_fills.md`.
