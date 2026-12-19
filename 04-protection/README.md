@@ -57,6 +57,13 @@ So one reachable gap, if the wings work, costs **about one year of edge**. That 
 wing buys: the unhedged two-night book carries a gap worth roughly three years of its own
 edge.
 
+**What "reachable" means.** A gap is an overnight move, so it can only arrive at a session
+open. Book G holds nothing at the DTE 2 open, and at the DTE 1 and DTE 0 opens its legs are
+still covered by the wing bought the previous 15:15 — the wing dies at 09:55, forty minutes
+*after* the open. The book is unhedged for hours each day, but those are intraday windows and
+no gap can occur in them: a stress test at, say, DTE 1 14:00 prices a shock at a clock where a
+gap cannot arrive. "Reachable" means the gap the market can actually deliver.
+
 The worst campaign on record is the 2026-02-03 overnight gap (+4.9%). One DTE-2 call was
 sold at 214.35 and bought back at 456.55 — 2.13× the entry price, because the stop is blind
 across a gap — and supplied 86% of the campaign's loss; its wing paid ₹18,070 of it. Eleven
