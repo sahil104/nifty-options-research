@@ -49,13 +49,13 @@ charges:
 | Quantity | Value | In years of income |
 |---|---|---|
 | A year's income | ₹4.58 L | 1.0× |
-| One reachable gap, every leg winged | 2% of spot per leg — ≈ ₹5.2 L at NIFTY 25,000 | ≈ 1.1× |
+| One reachable gap, every leg winged | 2% of spot × the legs open on the losing side: **₹2.6 L** at the median book (2 legs), ₹5.2 L at the 90th percentile (4 legs), ₹7.8 L at the worst in 402 books (6 legs) | 0.6× / 1.1× / 1.7× |
 | Worst single campaign in 7.9 years | −₹73,715 | 0.16× |
 | Maximum drawdown | −₹1.84 L | 0.40× |
 
-So one reachable gap, if the wings work, costs **about one year of edge**. That is what the
-wing buys: the unhedged two-night book carries a gap worth roughly three years of its own
-edge.
+So one reachable gap costs **about half a year of edge in the typical book, and about one year
+at the 90th percentile**. That is what the wing buys: the unhedged two-night book carries a gap
+worth roughly three years of its own edge.
 
 **What "reachable" means.** A gap is an overnight move, so it can only arrive at a session
 open. Book G holds nothing at the DTE 2 open, and at the DTE 1 and DTE 0 opens its legs are
@@ -63,6 +63,13 @@ still covered by the wing bought the previous 15:15 — the wing dies at 09:55, 
 *after* the open. The book is unhedged for hours each day, but those are intraday windows and
 no gap can occur in them: a stress test at, say, DTE 1 14:00 prices a shock at a clock where a
 gap cannot arrive. "Reachable" means the gap the market can actually deliver.
+
+How much that costs depends on how many legs are alive at the open, which is why the row
+above is a distribution and not a number. Across 402 campaigns (the replay file; the income
+line is the 395 clean books) the book carried a median of three legs into the expiry open,
+two of them on the losing side; the 90th percentile is four on one side, and the worst case
+in the sample — 2021-04-29, six puts against one call — is ₹7.8 L. The cap scales with those
+legs and nothing else.
 
 The worst campaign on record is the 2026-02-03 overnight gap (+4.9%). One DTE-2 call was
 sold at 214.35 and bought back at 456.55 — 2.13× the entry price, because the stop is blind
