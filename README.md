@@ -24,8 +24,9 @@ Once the parameters are selected, the next section covers risk definition. A nak
 theoretically unlimited risk. To make the risk parameters defined, we evaluate hedges by first pricing
 them and then evaluating the best width based on two parameters - margin and value at risk.
 
-The final section covers backtests. These cover standard backtest metrics for returns and drawdown, 
-bootstrapping of both returns and risk parameters as well as some mental arithmetic on tail risks.
+After that comes the portfolio — whether several books on one account earn more than one — and the
+proof stage, where a pre-registered validation protocol tries to break the results and kills four
+claims. The last stage covers execution: how the system actually runs.
 
 ---
 
@@ -65,6 +66,8 @@ than a list of studies.
 | **6. Proof** | Which of these results is real? | Every parameter was chosen while looking at the same data. This stage is the attempt to break its own conclusions. |
 | **7. Execution** | How does the system actually run — and how do you know it ran the way the backtest says? | An edge you cannot execute, monitor and audit is not an edge — it is a hypothesis with a server bill. |
 
+*Stage 7 — Execution is kept in a private sub-repository (see [Scope and provenance](#scope-and-provenance)).*
+
 ---
 
 ## What the evidence says
@@ -82,14 +85,13 @@ failed), **method** (a finding about how to measure, not about the market).
 | 3 | The long side does not pay: a long straddle to the close loses 1,697 points over 152 expiries, but at t = −1.37 that loss is not distinguishable from zero. | same 152 expiries | not significant |
 | 4 | The exit clock is a flat surface between 09:30 and 11:30, on the one book where it was swept. Choosing 10:00 over 12:00 is not a decision the data supports. | one book, 8 exit clocks × 397 expiries; Sharpe 1.61–1.68; max \|t\| = 1.04 | not significant |
 | 5 | The stop-fill convention changes the eight-year result by 73.5% — more than any strategy parameter. | ₹23.9L at next-bar-open vs ₹41.5L at the trigger price | **method** |
-| 6 | Five books with an overlap gate: ₹23.86L gross over 1,343 book-campaigns, max drawdown ₹90,128, 81% of 84 months positive, largest single expiry 2.4% of total P&L. | 2020-01-02 → 2026-12-08, 1 lot per book | holds (in-sample) |
-| 7 | The 5th percentile of the Monte Carlo is stable from ~10,000 iterations; the "worst simulated year" is not, and moved from +₹81k to −₹97k across runs. | 12,000 → 400,000 synthetic years; weekly moving-block bootstrap | **method** |
-| 8 | Block length is an unjustified choice with a 32% effect on the 5th percentile. Reporting p5 without stating the block length is over-precision. | blocks 1 → 26 weeks, 8 seeds each | **method** |
-| 9 | For a short-vol book, the Gaussian Kelly shortcut overstates position size 2.3× (2.09× vs 0.92×). The shape of the distribution sets the size, not the Sharpe. | composite distribution fitted on 348 campaigns | holds |
+| 6 | The 10% stop is a flat surface, not a peak: the chosen cell ranks twelfth of 21 on income (₹1.96 L against a median of ₹2.00 L), and all 21 are profitable. | 21 candidate configurations | not significant |
+| 7 | With a 2% wing on every open leg, one reachable gap costs half a year of edge at the median book (₹2.6 L) and about one year at the 90th percentile (₹5.2 L); the worst of 402 books is ₹7.8 L. | 402 books; legs open on the losing side at the expiry open | holds (in-sample) |
+| 8 | The cap is only as good as its coverage: 9 of 383 books lost more than their own hedged cap, and NIFTY gapped more than 3% on 17 of 1,903 sessions (2.2 a year). | 383 books; 1,903 sessions | holds (in-sample) |
+| 9 | Books A–H on one account: return 2.9× Book G alone (₹26.0 L vs ₹9.0 L over 2.4 years) and weekly volatility 2.0× — Sharpe 1.50 → 2.12; the combined drawdown is 58% of the sum of the books' own (₹4.43 L vs ₹7.64 L). | 2024-06-07 → 2026-11-09, common window | holds (in-sample) |
 | 10 | Three regime filters that looked strong in development produced nothing out of sample. Development t = −5.00 → confirmation t = +0.00. | 256 development windows → 139 confirmation windows | refuted |
 | 11 | The "calendar spread edge" is not structural. Splitting the P&L into symmetric and antisymmetric parts shows the calendar itself loses ₹1.42L; a directional bet contributes +₹11.2L of the +₹9.8L total. | offset sweep, 2024-05 → 2026-09, 117 campaigns | refuted (reinterpreted) |
 | 12 | The "expiry-day drift" was a data artefact. Correctly defined, the down-rate is 50.5–50.6% — a coin flip — not the 56.4% first reported. | 95 monthly-era + 344 Thursday-era sessions | refuted |
-| 13 | Broker quota is not the binding constraint on a normal day: 3,361 calls on the busiest session measured, peaking at 19.7% of the hourly limit. The risk is a fast poll loop, not the strategy. | full-session HTTP-layer meter, 2026-11-12 | holds |
 
 ---
 
@@ -127,7 +129,7 @@ They are the reason the project has a validation protocol rather than a paramete
 04-protection/      Hedge width, cost curves, and the size of the tail
 05-portfolio/       One book vs the stack: return, drawdown, margin
 06-proof/           The validation protocol, and the four results it killed
-07-execution/        Stage 7 — private submodule: execution stack and controls
+07-execution/       Stage 7 — private submodule: execution stack and controls
 
 GLOSSARY.md         Leg, tranche, campaign, book, wing, DTE, gate — defined once
 src/                Four self-contained analytical modules, runnable in seconds
@@ -155,7 +157,6 @@ book does to the same account.
 pip install -r requirements.txt
 python src/straddle_accuracy.py     # recomputes finding #2 and #3 from data/
 python src/mirror_decomposition.py  # recomputes finding #11
-python src/block_bootstrap.py       # reproduces the block-length sensitivity in #7 and #8
 python src/validate_monitor.py      # the dev/confirm/negative-control harness behind #10
 python -m pytest tests -q
 ```
