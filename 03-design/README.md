@@ -54,7 +54,7 @@ The vocabulary — leg, tranche, campaign, wing, DTE — is defined in
 | Strike | nearest listed strike to the **cash spot** at entry | **sweep** — §3.3 |
 | Entry sessions | DTE 2 and DTE 1 | sweep (early, exploratory) — §3.1.2 |
 | Tranche clocks | 10:00 / 12:00 / 14:00 on both sessions; six tranches | judgement — still under test |
-| Lots | 4 per tranche in every headline figure; 1–5 tested and exactly linear | scaling, Stage 5 |
+| Lots | 4 per tranche in every headline figure; 1–5 tested and exactly linear | scaling — linear in lots |
 | Stop level | 10% of that leg's own entry premium | **sweep** — §3.4 |
 | Stop trigger | the 1-minute close beyond the level, not the tick | **sweep** — §3.6 |
 | Stop fill | the next bar's open | convention — §3.6 |
@@ -267,8 +267,8 @@ repository depends on it. Presenting it as a feature would overstate the risk co
 ## 3.6 The execution assumptions dominate everything
 
 This is the most important table in the design stage. It is measured on the **full five-book
-stack** — the same gated series used in Stage 5 — over 2020-01-02 → 2026-12-08, because a
-fill convention applies to every leg of every book and cannot be tested on one of them.
+stack** — 2020-01-02 → 2026-12-08 — because a fill convention applies to every leg of every
+book and cannot be tested on one of them.
 
 | Assumption | Eight-year total | Change |
 |---|---|---|

@@ -42,7 +42,7 @@ Each stage exists because the stage before it produced an answer that could not 
 | **2. Pricing** | Is the premium rich, and by how much? This sets the size of the prize. |
 | **3. Design** | What exactly is the book, and which parameters were swept versus chosen? |
 | **4. Protection** | What does the tail cost, in premium and in years of edge? |
-| **5. Combination** | Does running several books beat running one — and is the improvement real? |
+| **5. Portfolio** | Does one account earn more than one book — and does the risk add as fast as the return? |
 | **6. Proof** | Which of these results survives a pre-registered test? |
 | **7. Operation** | Can it run unattended and be reconciled? |
 

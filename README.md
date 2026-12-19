@@ -61,7 +61,7 @@ than a list of studies.
 | **2. Pricing** | Is the premium actually rich, and by how much? | This sets the size of the prize before any strategy is designed. If it is 2%, nothing downstream matters. |
 | **3. Design** | What exactly is the book, and which of its parameters came from a sweep versus from judgement? | An unjustified parameter is an unrecorded optimisation, and it will not survive a review. |
 | **4. Protection** | What does the tail cost? | A premium that is 10% rich is one gap away from being a large loss. The hedge must be priced, not assumed. |
-| **5. Combination** | Does running several books together beat running one? | A single thin edge is not a business. The question is whether the edges are actually independent. |
+| **5. Portfolio** | Does one account earn more than one book? | A single thin edge is not a business. Book G uses the account for 40% of the week — other books can use the rest. |
 | **6. Proof** | Which of these results is real? | Every parameter was chosen while looking at the same data. This stage is the attempt to break its own conclusions. |
 | **7. Operation** | Can it run unattended, within broker limits, and be reconciled? | An edge you cannot execute, monitor and audit is not an edge — it is a hypothesis with a server bill. |
 
@@ -125,7 +125,7 @@ They are the reason the project has a validation protocol rather than a paramete
 02-pricing/         Is the premium rich? Implied vs realised, the Straddle Accuracy Index
 03-design/          Which window, which exit, which stop — and what actually drives the P&L
 04-protection/      Hedge width, cost curves, and the size of the tail
-05-portfolio/       Overlap gating, cross-book correlation, Monte Carlo, Kelly
+05-portfolio/       One book vs the stack: return, drawdown, margin
 06-proof/           The validation protocol, and the four results it killed
 07-operation/       Broker quota, reconciliation, kill switches, silent-failure post-mortems
 
@@ -146,8 +146,8 @@ read every stage document.
 The protocol and the four refutations are the most informative part of the work.
 
 **If you have twenty minutes.** Add [`02-pricing/README.md`](02-pricing/README.md) for the
-size of the prize, and [`05-portfolio/README.md`](05-portfolio/README.md) for what
-combination and resampling actually buy.
+size of the prize, and [`05-portfolio/README.md`](05-portfolio/README.md) for what a second
+book does to the same account.
 
 **If you want to check the work.** Run the modules:
 

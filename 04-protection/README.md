@@ -111,7 +111,7 @@ for the remainder of the campaign.
 
 **Conclusion recorded for this stage:** the control for an overnight gap has to be
 *preventive* (position sizing, name filters) rather than *reactive* (a stop that acts the
-next morning). That conclusion moves the programme into sizing, which is Stage 5.
+next morning). That conclusion moves the programme to the portfolio level, which is Stage 5.
 
 ---
 
@@ -119,8 +119,8 @@ next morning). That conclusion moves the programme into sizing, which is Stage 5
 
 The hedge is a cost that must be paid to hold the position, and it does its job: with the 2%
 wing on every open leg, a gap costs about one year of edge rather than three. The remaining
-question is whether combining weakly correlated books can improve the ratio enough to matter,
-and how much of that improvement is an artefact of the resampling method.
+question is whether putting several weakly correlated books on one account can improve the
+ratio enough to matter.
 
 **Sources.** `backtest_tranche_straddle.py` (§4.2 Book G returns and blotters), `wing_cost.py`,
 `wing_cost_skew.py`, `wing_curve.py`, `hedge_truncation.py`, `cheap_wings_only.py`,
