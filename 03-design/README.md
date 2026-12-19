@@ -1,9 +1,10 @@
 # Stage 3 — Design: the book, and how each parameter was chosen
 
 Stage 2 left a thin prize — roughly 10% of premium — and one trade that could plausibly
-collect it: **sell the at-the-money straddle and hold it over a fixed window**. This section
-turns that sentence into a fully specified trading object, **Book G**, and records for every
-parameter whether the number came out of a sweep or out of judgement.
+collect it: **sell the at-the-money straddle and hold it over a fixed window**. §2.6 listed the
+four decisions that sentence still needed. This section answers those four, in the order they
+were asked, and the set of answers is **Book G** — then records, for every parameter, whether
+the number came out of a sweep or out of judgement.
 
 That distinction is the point of the section. A sweep is reproducible; a judgement call is
 not, so it has to be written down with its reason, or it becomes an unexplained constant that
@@ -12,6 +13,20 @@ a later reader cannot evaluate.
 ---
 
 ## 3.0 The book under test
+
+Book G is what those four decisions become when they are answered:
+
+| §2.6's question | Book G's answer | Where it is defended |
+|---|---|---|
+| When to sell | two sessions before expiry and the session before, at 10:00 / 12:00 / 14:00 | early DTE test (§3.1.2); clocks still under test |
+| How to build the position | **six tranches**, three a session, rather than one entry | design choice, not separately swept |
+| When to give up | a stop at **10% of that leg's own premium**, on the 1-minute close | swept against 15–30% (§3.4); trigger rule (§3.6) |
+| When to close | **09:55** on the expiry session, every open leg at once | judgement, the margin handover (§3.1.1); the clock itself is a flat surface (§3.2) |
+
+Those four answers are the strategy. One addition is not a pricing decision but a risk one: a
+long 2% out-of-the-money **wing** is bought against every leg still open at 15:15, so that a
+gap cannot cost more than 2% of spot per leg. Stage 4 prices that protection properly; here it
+is a design parameter like the rest (why 2%: §3.1.3).
 
 **In one sentence.** Book G sells the at-the-money NIFTY straddle six times per weekly expiry
 — three tranches on each of the last two sessions — stops any leg that costs it 10% more than
