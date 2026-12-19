@@ -43,22 +43,35 @@ The wing was also tested for width and shape rather than chosen:
 The useful way to express a gap risk is not rupees, and not a drawdown percentage of a
 capital figure. It is **how many years of edge a single event costs.**
 
-| Quantity | Value | Relation |
+Book G at 4 lots, 395 clean campaigns, 2019-02-21 → 2026-11-09, net of the wing bill and
+charges:
+
+| Quantity | Value | In years of income |
 |---|---|---|
-| Base edge, current regime, per year | ≈ ₹1.16L (no-gap case) | 1.0× |
-| Same edge with an honest gap charge | ≈ ₹0.39L | 0.34× |
-| One 8.7% overnight gap on the two-night book | ≈ ₹3.46L | **≈ 3× the no-gap annual edge** |
-| Observed gap frequency | 3 events in 6.7 years, all in Mar–May 2020 | λ ≈ 0.45/yr |
+| A year's income | ₹4.58 L | 1.0× |
+| One reachable gap, every leg winged | 2% of spot per leg — ≈ ₹5.2 L at NIFTY 25,000 | ≈ 1.1× |
+| Worst single campaign in 7.9 years | −₹73,715 | 0.16× |
+| Maximum drawdown | −₹1.84 L | 0.40× |
 
-So the position is one good gap away from giving back three years of base edge. That single
-sentence is the most important output of this stage, and it is why the sizing work in
-[`05-portfolio`](../05-portfolio/) does not use the Sharpe ratio.
+So one reachable gap, if the wings work, costs **about one year of edge**. That is what the
+wing buys: the unhedged two-night book carries a gap worth roughly three years of its own
+edge.
 
-**The honest treatment of a three-event tail.** The gap rate is estimated from three
-observations that all occurred in one three-month window. `P(no ≥3% gap in two years | λ =
-0.445) = 41%`, so two clean years are **not** evidence that the gap rate is low. The data
-cannot distinguish "λ is too high" from "we have been lucky". Every downstream sizing figure
-therefore reports sensitivity to λ rather than a point estimate.
+The worst campaign on record is the 2026-02-03 overnight gap (+4.9%). One DTE-2 call was
+sold at 214.35 and bought back at 456.55 — 2.13× the entry price, because the stop is blind
+across a gap — and supplied 86% of the campaign's loss; its wing paid ₹18,070 of it. Eleven
+of the twelve legs stopped.
+
+**Why the cap is only as good as the coverage.** Over 383 books, **9 lost more than their own
+hedged cap**. The reachable gap is capped; the loss came from the side of the week the wing
+does not cover, where the 10% stop is the only protection. A wing that fails to fill puts a
+leg back in that position, which is why wing parity is an execution requirement rather than a
+detail.
+
+**Gap frequency.** NIFTY gapped more than 3% on 17 of 1,903 sessions in the window — 2.2
+times a year — and more than 5% on 5 (0.65 times a year); the largest was −9.1% on
+2020-03-23. So this is not a rare-event calculation: the book meets a 3% gap more than twice
+a year, and is built to be capped when it does.
 
 ## 4.3 Why a stop is not protection
 
@@ -90,10 +103,11 @@ next morning). That conclusion moves the programme into sizing, which is Stage 5
 
 ## What this stage establishes
 
-The hedge is a cost that must be paid to hold the position, and the tail is large relative to
-the edge — roughly three years of base profit for a single 8.7% gap. The remaining question is
-whether combining weakly correlated books can improve the ratio enough to matter, and how
-much of that improvement is an artefact of the resampling method.
+The hedge is a cost that must be paid to hold the position, and it does its job: with the 2%
+wing on every open leg, a gap costs about one year of edge rather than three. The remaining
+question is whether combining weakly correlated books can improve the ratio enough to matter,
+and how much of that improvement is an artefact of the resampling method.
 
-**Sources.** `wing_cost.py`, `wing_cost_skew.py`, `wing_curve.py`, `hedge_truncation.py`,
-`cheap_wings_only.py`, `backtest_iv_short_stops.py`, `go_live_audit.py`.
+**Sources.** `backtest_tranche_straddle.py` (§4.2 Book G returns and blotters), `wing_cost.py`,
+`wing_cost_skew.py`, `wing_curve.py`, `hedge_truncation.py`, `cheap_wings_only.py`,
+`backtest_iv_short_stops.py` (§4.3), `go_live_audit.py`.
