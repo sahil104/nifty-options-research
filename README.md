@@ -63,7 +63,7 @@ than a list of studies.
 | **4. Protection** | What does the tail cost? | A premium that is 10% rich is one gap away from being a large loss. The hedge must be priced, not assumed. |
 | **5. Portfolio** | Does one account earn more than one book? | A single thin edge is not a business. Book G uses the account for 40% of the week — other books can use the rest. |
 | **6. Proof** | Which of these results is real? | Every parameter was chosen while looking at the same data. This stage is the attempt to break its own conclusions. |
-| **7. Operation** | Can it run unattended, within broker limits, and be reconciled? | An edge you cannot execute, monitor and audit is not an edge — it is a hypothesis with a server bill. |
+| **7. Execution** | How does the system actually run — and how do you know it ran the way the backtest says? | An edge you cannot execute, monitor and audit is not an edge — it is a hypothesis with a server bill. |
 
 ---
 
@@ -127,7 +127,7 @@ They are the reason the project has a validation protocol rather than a paramete
 04-protection/      Hedge width, cost curves, and the size of the tail
 05-portfolio/       One book vs the stack: return, drawdown, margin
 06-proof/           The validation protocol, and the four results it killed
-07-operation/       Broker quota, reconciliation, kill switches, silent-failure post-mortems
+07-execution/        AWS box, broker API, Telegram, execution controls, fidelity
 
 GLOSSARY.md         Leg, tranche, campaign, book, wing, DTE, gate — defined once
 src/                Four self-contained analytical modules, runnable in seconds
